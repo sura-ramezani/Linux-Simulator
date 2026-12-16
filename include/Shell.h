@@ -3,11 +3,14 @@
 
 #include <map>
 #include <memory>
+#include "CdCommand.h"
 #include <string>
 #include <vector>
+#include "FileCommand.h"
+#include "MvCommand.h"
 #include <sstream>
 #include <iostream>
-
+#include "PwdCommand.h"
 #include "Command.h"
 #include "LsCommand.h"
 #include "FileSystem.h"
@@ -22,6 +25,10 @@ public:
         commands["ls"] = std::shared_ptr<Command>(
             new LsCommand()
         );
+        commands["pwd"] = std::shared_ptr<Command>(new PwdCommand());
+        commands["cd"] = std::shared_ptr<Command>(new CdCommand());
+        commands["file"] = std::shared_ptr<Command>(new FileCommand());
+        commands["mv"] = std::shared_ptr<Command>(new MvCommand());
     }
 
     void execute_line(
@@ -50,7 +57,12 @@ public:
             return;
         }
 
-        it->second->execute(args, fs, in, out);
+        try {
+    it->second->execute(args, fs, in, out);
+}
+catch (const std::exception& e) {
+    out << e.what() << '\n';
+}
     }
 };
 

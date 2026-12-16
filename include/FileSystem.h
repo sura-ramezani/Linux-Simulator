@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <memory>
 #include <string>
-
+#include <map>
 #include "Directory.h"
 #include "File.h"
 

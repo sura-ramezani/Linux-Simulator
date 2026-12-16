@@ -221,6 +221,109 @@ shell.execute_line("ls", cin, cout);
 shell.execute_line("ls -a", cin, cout);
 shell.execute_line("ls -l Documents", cin, cout);
 shell.execute_line("ls -al lab", cin, cout);
+shell.execute_line("pwd", cin, cout);
+shell.execute_line("pwd test", cin, cout);
+cout << "\n15. cd tests:\n";
+
+shell.execute_line("cd /home/kimia/Documents", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+shell.execute_line("cd ..", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+shell.execute_line("cd", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+
+cout << "\n16. file tests:\n";
+
+shell.execute_line("file /home/kimia/Documents/main.cpp", cin, cout);
+shell.execute_line("file /home/kimia/Documents/notes.txt", cin, cout);
+shell.execute_line("file /home/kimia", cin, cout);
+shell.execute_line("file /home/kimia/lab/.hidden", cin, cout);
+shell.execute_line("file", cin, cout);
+cout << "\n17. mv tests:\n";
+
+// تغییر نام فایل
+shell.execute_line(
+    "mv -v /home/kimia/lab/a.txt /home/kimia/lab/new_a.txt",
+    cin, cout
+);
+
+// بررسی فایل جدید
+shell.execute_line(
+    "file /home/kimia/lab/new_a.txt",
+    cin, cout
+);
+
+// انتقال فایل به پوشه Documents
+shell.execute_line(
+    "mv -v /home/kimia/lab/new_a.txt /home/kimia/Documents",
+    cin, cout
+);
+
+// بررسی مقصد
+shell.execute_line(
+    "ls /home/kimia/Documents",
+    cin, cout
+);
+
+// تست خطای نبودن منبع
+shell.execute_line(
+    "mv /home/kimia/lab/unknown.txt /home/kimia",
+    cin, cout
+);
+
+cout << "\n18. cd additional tests:\n";
+
+
+
+// بدون آرگومان: رفتن به خانه
+shell.execute_line("cd", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+// رفتن به خانه با ~
+shell.execute_line("cd ~", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+// رفتن به پوشه Documents
+shell.execute_line("cd Documents", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+// رفتن به پوشه والد
+shell.execute_line("cd ..", cin, cout);
+shell.execute_line("pwd", cin, cout);
+
+// مسیر نامعتبر
+shell.execute_line("cd unknown", cin, cout);
+
+// تلاش برای ورود به فایل
+shell.execute_line("cd /home/kimia/Documents/main.cpp", cin, cout);
+
+// تعداد آرگومان اشتباه
+shell.execute_line("cd Documents lab", cin, cout);
+
+cout << "\n19. file additional tests:\n";
+
+// فایل خالی
+shell.execute_line("file /home/kimia/lab/.hidden", cin, cout);
+
+// فایل متنی
+shell.execute_line("file /home/kimia/Documents/notes.txt", cin, cout);
+
+// فایل C++
+shell.execute_line("file /home/kimia/Documents/main.cpp", cin, cout);
+
+// پوشه
+shell.execute_line("file /home/kimia/Documents", cin, cout);
+
+// مسیر ناموجود
+shell.execute_line("file /home/kimia/unknown.txt", cin, cout);
+
+// مسیر فایل به‌عنوان پوشه
+shell.execute_line("file /home/kimia/Documents/main.cpp/test.txt", cin, cout);
+
+
 
     cout << "\n========== Tests Finished ==========" << endl;
 
