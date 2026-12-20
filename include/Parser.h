@@ -1,26 +1,28 @@
+
 #ifndef PARSER_H
 #define PARSER_H
 
 #include <string>
 #include <vector>
-
-using namespace std;
+#include <cctype>
 
 class Parser {
 public:
-    static bool parse(string input, vector<string>& parts) {
+    static bool parse(const std::string& input,
+                      std::vector<std::string>& parts) {
         parts.clear();
 
-        string word;
+        std::string word;
         bool insideQuotes = false;
 
-        for (int i = 0; i < input.length(); i++) {
+        for (std::size_t i = 0; i < input.size(); i++) {
             char ch = input[i];
 
             if (ch == '"') {
                 insideQuotes = !insideQuotes;
             }
-            else if (ch == ' ' && !insideQuotes) {
+            else if (std::isspace(static_cast<unsigned char>(ch))
+                     && !insideQuotes) {
                 if (!word.empty()) {
                     parts.push_back(word);
                     word.clear();
@@ -32,6 +34,7 @@ public:
         }
 
         if (insideQuotes) {
+            parts.clear();
             return false;
         }
 

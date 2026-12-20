@@ -1,4 +1,5 @@
 
+
 #ifndef NANOCOMMAND_H
 #define NANOCOMMAND_H
 
@@ -6,81 +7,115 @@
 #include <string>
 #include <vector>
 #include <memory>
+#include <stdexcept>
 
 #include "Command.h"
 #include "FileSystem.h"
-#include "PathUtils.h"
-
-using namespace std;
+#include "File.h"
+#include "Directory.h"
 
 class NanoCommand : public Command {
 private:
-    FileSystem& fs;
-    vector<string> args;
+    std::string get_name(const std::string& path) {
+        std::string p = path;
+
+        while (p.size() > 1 && p.back() == '/')
+            p.pop_back();
+
+        std::size_t pos = p.find_last_of('/');
+
+        if (pos == std::string::npos)
+            return p;
+
+        return p.substr(pos + 1);
+    }
+
+    std::string get_parent_path(const std::string& path) {
+        std::size_t pos = path.find_last_of('/');
+
+        if (pos == std::string::npos)
+            return ".";
+
+        if (pos == 0)
+            return "/";
+
+        return path.substr(0, pos);
+    }
 
 public:
-    NanoCommand(FileSystem& filesystem, const vector<string>& arguments)
-        : fs(filesystem), args(arguments) {}
+    void execute(
+        const std::vector<std::string>& args,
+        FileSystem& fs,
+        std::istream& in,
+        std::ostream& out
+    ) override {
 
-    void execute() override {
-        if (args.size() != 1) {
-            cerr << "nano: expected one file name\n";
-            return;
+        if (args.size() != 1)
+            throw std::runtime_error("nano: expected one file name");
+
+        std::string path = args[0];
+
+        if (path.empty() || path.back() == '/' ||
+            get_name(path) == "." || get_name(path) == "..") {
+            throw std::runtime_error("nano: invalid file path");
         }
 
+        std::string name = get_name(path);
         Directory* parent = nullptr;
-        string file_name;
 
-        if (!PathUtils::resolve_parent(fs, args[0], parent, file_name)) {
-            cerr << "nano: invalid file path\n";
-            return;
+        try {
+            parent = fs.get_directory(get_parent_path(path));
+        }
+        catch (const std::exception& e) {
+            throw std::runtime_error(
+                "nano: cannot open '" + path + "': " + e.what()
+            );
         }
 
-        shared_ptr<Node> node = parent->find_child(file_name);
-        shared_ptr<File> file;
+        std::shared_ptr<Node> node = parent->find_child(name);
+        std::shared_ptr<File> file;
 
         if (node) {
-            file = dynamic_pointer_cast<File>(node);
+            file = std::dynamic_pointer_cast<File>(node);
 
-            if (!file) {
-                cerr << "nano: cannot edit a directory\n";
-                return;
-            }
+            if (!file)
+                throw std::runtime_error("nano: cannot edit a directory");
         }
-
-        string old_content = "";
 
         if (file) {
-            old_content = file->get_content();
+            out << file->get_content();
+            if (!file->get_content().empty() &&
+                file->get_content().back() != '\n')
+                out << '\n';
         }
 
-        cout << "----- File Content -----\n";
-        cout << old_content << endl;
-        cout << "------------------------\n";
-        cout << "Enter new content. Type :wq to save or :q! to cancel.\n";
+        out << "Enter new content. Type :wq to save or :q! to cancel.\n";
 
-        string new_content;
-        string line;
+        std::string content;
+        std::string line;
 
-        while (getline(cin, line)) {
+        while (std::getline(in, line)) {
             if (line == ":wq") {
-                if (!file) {
-                    file = make_shared<File>();
-                    parent->add_child(file_name, file);
+                if (file) {
+                    file->set_content(content);
+                }
+                else {
+                    fs.create_file(parent, name, content);
                 }
 
-                file->set_content(new_content);
-                cout << "File saved.\n";
+                out << "File saved.\n";
                 return;
             }
 
             if (line == ":q!") {
-                cout << "Changes discarded.\n";
+                out << "Changes discarded.\n";
                 return;
             }
 
-            new_content += line + "\n";
+            content += line + "\n";
         }
+
+        out << "Input ended. Changes not saved.\n";
     }
 };
 

@@ -1,25 +1,26 @@
+
 #ifndef WILDCARD_H
 #define WILDCARD_H
 
 #include <string>
 
-using namespace std;
-
 class Wildcard {
 public:
-    static bool match(string pattern, string text) {
+    static bool match(const std::string& pattern,
+                      const std::string& text) {
         int p = 0;
         int t = 0;
         int star = -1;
         int lastMatch = 0;
 
-        while (t < text.length()) {
-            if (p < pattern.length() &&
+        while (t < (int)text.size()) {
+            if (p < (int)pattern.size() &&
                 (pattern[p] == '?' || pattern[p] == text[t])) {
                 p++;
                 t++;
             }
-            else if (p < pattern.length() && pattern[p] == '*') {
+            else if (p < (int)pattern.size() &&
+                     pattern[p] == '*') {
                 star = p;
                 lastMatch = t;
                 p++;
@@ -34,11 +35,11 @@ public:
             }
         }
 
-        while (p < pattern.length() && pattern[p] == '*') {
+        while (p < (int)pattern.size() && pattern[p] == '*') {
             p++;
         }
 
-        return p == pattern.length();
+        return p == (int)pattern.size();
     }
 };
 
