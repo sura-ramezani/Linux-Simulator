@@ -1,3 +1,4 @@
+
 #include <iostream>
 #include "include/FileSystem.h"
 #include "include/Shell.h"
@@ -11,7 +12,7 @@ int main() {
     file_system.initialize();
 
     Shell shell(file_system);
-    shell.run(cin, cout);
+    shell.run(cin, cout, cerr);
 
     return 0;
 }

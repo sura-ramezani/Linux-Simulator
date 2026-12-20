@@ -1,5 +1,4 @@
 
-
 #ifndef NANOCOMMAND_H
 #define NANOCOMMAND_H
 
@@ -50,14 +49,19 @@ public:
         std::ostream& out
     ) override {
 
-        if (args.size() != 1)
-            throw std::runtime_error("nano: expected one file name");
+        if (args.empty())
+            throw std::runtime_error("nano: missing file operand");
+
+        if (args.size() > 1)
+            throw std::runtime_error("nano: too many arguments");
 
         std::string path = args[0];
 
         if (path.empty() || path.back() == '/' ||
             get_name(path) == "." || get_name(path) == "..") {
-            throw std::runtime_error("nano: invalid file path");
+            throw std::runtime_error(
+                "nano: " + path + ": Is a directory"
+            );
         }
 
         std::string name = get_name(path);
@@ -68,7 +72,7 @@ public:
         }
         catch (const std::exception& e) {
             throw std::runtime_error(
-                "nano: cannot open '" + path + "': " + e.what()
+                "nano: " + path + ": " + e.what()
             );
         }
 
@@ -79,44 +83,34 @@ public:
             file = std::dynamic_pointer_cast<File>(node);
 
             if (!file)
-                throw std::runtime_error("nano: cannot edit a directory");
+                throw std::runtime_error(
+                    "nano: " + path + ": Is a directory"
+                );
         }
-
-        if (file) {
-            out << file->get_content();
-            if (!file->get_content().empty() &&
-                file->get_content().back() != '\n')
-                out << '\n';
-        }
-
-        out << "Enter new content. Type :wq to save or :q! to cancel.\n";
 
         std::string content;
         std::string line;
 
+        if (file)
+            content = file->get_content();
+
         while (std::getline(in, line)) {
             if (line == ":wq") {
-                if (file) {
+                if (file)
                     file->set_content(content);
-                }
-                else {
+                else
                     fs.create_file(parent, name, content);
-                }
 
-                out << "File saved.\n";
                 return;
             }
 
-            if (line == ":q!") {
-                out << "Changes discarded.\n";
+            if (line == ":q")
                 return;
-            }
 
             content += line + "\n";
         }
-
-        out << "Input ended. Changes not saved.\n";
     }
 };
 
 #endif
+

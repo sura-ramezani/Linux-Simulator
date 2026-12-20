@@ -1,5 +1,4 @@
 
-
 #ifndef SHELL_H
 #define SHELL_H
 
@@ -8,19 +7,19 @@
 #include <vector>
 #include <map>
 #include <memory>
-#include <sstream>
+#include <exception>
 
 #include "Command.h"
 #include "Context.h"
 #include "FileSystem.h"
 #include "Parser.h"
-
 #include "LsCommand.h"
 #include "PwdCommand.h"
 #include "CdCommand.h"
 #include "FileCommand.h"
 #include "MvCommand.h"
 #include "NanoCommand.h"
+#include "BigDashTreeCommand.h"
 
 class Shell {
 private:
@@ -39,21 +38,24 @@ public:
         commands["file"] = std::shared_ptr<Command>(new FileCommand());
         commands["mv"] = std::shared_ptr<Command>(new MvCommand());
         commands["nano"] = std::shared_ptr<Command>(new NanoCommand());
+        commands["BigDashTree"] = std::shared_ptr<Command>(new BigDashTreeCommand());
     }
 
     void execute_line(
         const std::string& line,
         std::istream& in,
-        std::ostream& out
+        std::ostream& out,
+        std::ostream& err
     ) {
         std::vector<std::string> parts;
 
         if (!Parser::parse(line, parts)) {
-            out << "Error: unclosed quotation marks\n";
+            err << "bash: syntax error\n";
             return;
         }
 
-        if (parts.empty()) return;
+        if (parts.empty())
+            return;
 
         std::string command_name = parts[0];
 
@@ -66,7 +68,7 @@ public:
                 running = false;
             }
             else {
-                out << "exit: too many arguments\n";
+                err << "exit: too many arguments\n";
             }
             return;
         }
@@ -76,7 +78,8 @@ public:
             commands.find(command_name);
 
         if (it == commands.end()) {
-            out << command_name << ": command not found\n";
+            err << "bash: " << command_name
+                << ": command not found\n";
             return;
         }
 
@@ -84,29 +87,41 @@ public:
             it->second->execute(args, fs, in, out);
         }
         catch (const std::exception& e) {
-            out << e.what() << '\n';
+            err << e.what() << '\n';
         }
     }
 
-    void run(std::istream& in, std::ostream& out) {
+    void run(
+        std::istream& in,
+        std::ostream& out,
+        std::ostream& err
+    ) {
         std::string input;
-
         running = true;
 
         while (running) {
+            std::string path = fs.get_current_path();
+
+            if (path == "/home/kimia") {
+                path = "~";
+            }
+            else if (path.find("/home/kimia/") == 0) {
+                path = "~" + path.substr(11);
+            }
+
             out << context.get_username()
                 << "@" << context.get_hostname()
-                << ":" << fs.get_current_path()
-                << "$ ";
+                << ":" << path << "$ ";
 
             if (!std::getline(in, input)) {
                 running = false;
                 break;
             }
 
-            execute_line(input, in, out);
+            execute_line(input, in, out, err);
         }
     }
 };
 
 #endif
+

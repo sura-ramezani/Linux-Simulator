@@ -69,7 +69,8 @@ public:
             const std::string& path = paths[i];
 
             if (path.find('*') != std::string::npos ||
-                path.find('?') != std::string::npos) {
+    path.find('?') != std::string::npos ||
+    path.find('[') != std::string::npos) {
 
                 std::size_t pos = path.find_last_of('/');
                 std::string parent_path = ".";
@@ -102,9 +103,10 @@ public:
                 }
 
                 if (!found) {
-                    out << "ls: cannot access '" << path
-                        << "': No such file or directory\n";
-                    return;
+                    throw std::runtime_error(
+    "ls: cannot access '" + path +
+    "': No such file or directory"
+);
                 }
             }
             else {
@@ -120,9 +122,10 @@ public:
                     }
                 }
                 catch (const std::exception& e) {
-                    out << "ls: cannot access '" << path
-                        << "': " << e.what() << '\n';
-                    return;
+                    throw std::runtime_error(
+    "ls: cannot access '" + path +
+    "': " + e.what()
+);
                 }
             }
         }
