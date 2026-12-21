@@ -1,51 +1,76 @@
+
 #ifndef SHELL_H
 #define SHELL_H
 
-#include <map>
-#include <memory>
-#include "CdCommand.h"
+#include <iostream>
 #include <string>
 #include <vector>
+#include <map>
+#include <memory>
+#include <exception>
+
+#include "Command.h"
+#include "Context.h"
+#include "FileSystem.h"
+#include "Parser.h"
+#include "LsCommand.h"
+#include "PwdCommand.h"
+#include "CdCommand.h"
 #include "FileCommand.h"
 #include "MvCommand.h"
-#include <sstream>
-#include <iostream>
-#include "PwdCommand.h"
-#include "Command.h"
-#include "LsCommand.h"
-#include "FileSystem.h"
+#include "NanoCommand.h"
+#include "BigDashTreeCommand.h"
 
 class Shell {
 private:
     FileSystem& fs;
+    Context context;
     std::map<std::string, std::shared_ptr<Command> > commands;
+    bool running;
 
 public:
-    Shell(FileSystem& file_system) : fs(file_system) {
-        commands["ls"] = std::shared_ptr<Command>(
-            new LsCommand()
-        );
+    Shell(FileSystem& file_system)
+        : fs(file_system), running(true) {
+
+        commands["ls"] = std::shared_ptr<Command>(new LsCommand());
         commands["pwd"] = std::shared_ptr<Command>(new PwdCommand());
         commands["cd"] = std::shared_ptr<Command>(new CdCommand());
         commands["file"] = std::shared_ptr<Command>(new FileCommand());
         commands["mv"] = std::shared_ptr<Command>(new MvCommand());
+        commands["nano"] = std::shared_ptr<Command>(new NanoCommand());
+        commands["BigDashTree"] = std::shared_ptr<Command>(new BigDashTreeCommand());
     }
 
     void execute_line(
         const std::string& line,
         std::istream& in,
-        std::ostream& out
+        std::ostream& out,
+        std::ostream& err
     ) {
-        std::istringstream stream(line);
-        std::string word;
-        std::vector<std::string> args;
+        std::vector<std::string> parts;
 
-        if (!(stream >> word)) return;
+        if (!Parser::parse(line, parts)) {
+            err << "bash: syntax error\n";
+            return;
+        }
 
-        std::string command_name = word;
+        if (parts.empty())
+            return;
 
-        while (stream >> word) {
-            args.push_back(word);
+        std::string command_name = parts[0];
+
+        std::vector<std::string> args(
+            parts.begin() + 1, parts.end()
+        );
+
+        if (command_name == "exit") {
+            if (args.empty()) {
+                running = false;
+            }
+            else {
+                err << "exit: too many arguments\n";
+            }
+            return;
         }
 
         std::map<std::string,
@@ -53,17 +78,50 @@ public:
             commands.find(command_name);
 
         if (it == commands.end()) {
-            out << command_name << ": command not found\n";
+            err << "bash: " << command_name
+                << ": command not found\n";
             return;
         }
 
         try {
-    it->second->execute(args, fs, in, out);
-}
-catch (const std::exception& e) {
-    out << e.what() << '\n';
-}
+            it->second->execute(args, fs, in, out);
+        }
+        catch (const std::exception& e) {
+            err << e.what() << '\n';
+        }
+    }
+
+    void run(
+        std::istream& in,
+        std::ostream& out,
+        std::ostream& err
+    ) {
+        std::string input;
+        running = true;
+
+        while (running) {
+            std::string path = fs.get_current_path();
+
+            if (path == "/home/kimia") {
+                path = "~";
+            }
+            else if (path.find("/home/kimia/") == 0) {
+                path = "~" + path.substr(11);
+            }
+
+            out << context.get_username()
+                << "@" << context.get_hostname()
+                << ":" << path << "$ ";
+
+            if (!std::getline(in, input)) {
+                running = false;
+                break;
+            }
+
+            execute_line(input, in, out, err);
+        }
     }
 };
 
 #endif
+
