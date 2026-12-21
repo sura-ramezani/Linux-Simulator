@@ -12,6 +12,7 @@ A simple Linux command-line simulator implemented in C++.
 - `nano` – Create or edit a file; use `:wq` to save and `:q` to quit without saving.
 - Wildcard matching in `ls`: `*`, `?`, character classes such as `[abc]`, and negated classes such as `[!a]`.
 - `BigDashTree` – A custom recursive directory-tree command that displays nested folders and files.
+- `BigDashColor` – Displays the directory tree with colored output to distinguish directories, hidden files, source files, and regular files.
 
 ## Compilation
 
@@ -51,5 +52,6 @@ The tests cover the shell prompt, `pwd`, `cd`, wildcard patterns, error output, 
 
 - Section A: file system structure and core file/directory operations.
 - Section B: shell loop and prompt, command parsing, wildcard matching, error handling, `mv`, `nano`, and the `BigDashTree` custom command.
-
+- Creative features: `BigDashTree` and `BigDashColor`.
+  
 This project was developed as part of a university C++ programming assignment.

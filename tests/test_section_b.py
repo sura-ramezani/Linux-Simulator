@@ -111,7 +111,20 @@ class SectionBTests(unittest.TestCase):
         result = self.run_simulator("cd lab\nBigDashTree\nexit\n")
         self.assertIn("|-- src/", result.stdout)
         self.assertIn("|   |-- x.py", result.stdout)
+    def test_17_big_dash_color_displays_colored_tree(self):
+        result = self.run_simulator("cd lab\nBigDashColor\nexit\n")
 
+        # Check directory structure
+        self.assertIn("src/", result.stdout)
+        self.assertIn(".hidden", result.stdout)
+        self.assertIn("ad12.py", result.stdout)
+
+        # Check ANSI color codes
+        self.assertIn("\033[34m", result.stdout)  # Blue
+        self.assertIn("\033[33m", result.stdout)  # Yellow
+        self.assertIn("\033[32m", result.stdout)  # Green
+
+        self.assertEqual(result.stderr, "")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

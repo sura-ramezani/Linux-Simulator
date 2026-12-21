@@ -8,7 +8,7 @@
 #include <map>
 #include <memory>
 #include <exception>
-
+#include "BigDashColorCommand.h"
 #include "Command.h"
 #include "Context.h"
 #include "FileSystem.h"
@@ -39,6 +39,8 @@ public:
         commands["mv"] = std::shared_ptr<Command>(new MvCommand());
         commands["nano"] = std::shared_ptr<Command>(new NanoCommand());
         commands["BigDashTree"] = std::shared_ptr<Command>(new BigDashTreeCommand());
+        commands["BigDashColor"] =
+        std::shared_ptr<Command>(new BigDashColorCommand());
     }
 
     void execute_line(
